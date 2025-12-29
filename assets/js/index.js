@@ -16,6 +16,8 @@ let dateInfo = document.querySelector("#apod-date-info");
 let dateInput = document.querySelector("#apod-date-input");
 let spinner = document.querySelector("#apod-loading");
 let viewFullBtn = document.querySelector("#viewFullBtn");
+let imageContainer = document.querySelector("#apod-image-container")
+let mediaType = document.querySelector("#apod-media-type");
 
 dateInput.addEventListener("input", () => {
     dateInput = document.querySelector("#apod-date-input");
@@ -34,6 +36,7 @@ dateInput.setAttribute("max", today);
 async function getSpaceData(date) {
     let res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=zhJibX7wnb7TPxtps5Eet7LJZhxue9Sz2z3Abe6v&date=${date}`);
     let data = await res.json();
+    console.log(data);
     return data;
 }
 
@@ -50,23 +53,37 @@ async function updateInfo(date) {
     });
     dateTitle.innerHTML = `Astronomy Picture of the Day - ${formattedDate}`;
 
-    spinner.classList.remove("hidden");
-    spaceImage.classList.add("hidden");
-
-    let viewBtnDiv = document.querySelector("#viewBtnDiv");
-
-    viewBtnDiv.classList.add("hidden");
-
-    spaceImage.setAttribute("src", data.hdurl);
-    spaceImage.onload = () => {
+    let iframe = document.querySelector("#iframe");
+    if (data.media_type === "video") {
+        iframe.classList.remove("hidden");
+        iframe.src = data.url;
         spinner.classList.add("hidden");
-        spaceImage.classList.remove("hidden");
-        viewBtnDiv.classList.remove("hidden");
+        spaceImage.classList.add("hidden");
+        viewBtnDiv.classList.add("hidden");
     }
+    else {
+        iframe.classList.add("hidden");
+
+        spinner.classList.remove("hidden");
+        spaceImage.classList.add("hidden");
+        viewBtnDiv.classList.add("hidden");
+
+        spaceImage.src = data.hdurl;
+
+        spaceImage.onload = () => {
+            spinner.classList.add("hidden");
+            spaceImage.classList.remove("hidden");
+            viewBtnDiv.classList.remove("hidden");
+        };
+    }
+
+
     spaceTitle.innerHTML = data.title;
     dateDetails.innerHTML = `<i class="far fa-calendar mr-2"></i> ${data.date}`;
     spaceExplanation.innerHTML = data.explanation;
-    copyRight.innerHTML = `&copy; ${data.copyright}`;
+    let copyrights = data.copyright ? `&copy; ${data.copyright}` : "";
+    copyRight.innerHTML = copyrights;
+    mediaType.innerHTML = data.media_type;
     dateInfo.innerHTML = data.date;
     dateInputText.innerHTML = formattedDate;
     dateInput.value = data.date
